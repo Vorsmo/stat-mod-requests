@@ -1,0 +1,6 @@
+create extension if not exists pgcrypto;
+create table if not exists tank_profiles (slug text primary key, profile jsonb not null, fetched_at timestamptz not null default now());
+create table if not exists requests (id uuid primary key default gen_random_uuid(), public_id text unique not null, viewer_name text, tank_slug text not null, tank_name text not null, tank_tier int, tank_nation text, tank_type text, status text not null default 'submitted', context text, internal_notes text, created_at timestamptz not null default now());
+create table if not exists modifications (id uuid primary key default gen_random_uuid(), request_id uuid not null references requests(id) on delete cascade, position int not null default 0, stat_key text not null, current_value numeric not null, requested_value numeric not null, unit text, operation text not null default 'replace', details text);
+create table if not exists status_history (id bigint generated always as identity primary key, request_id uuid not null references requests(id) on delete cascade, status text not null, created_at timestamptz not null default now());
+create index if not exists requests_status_idx on requests(status,created_at desc); create index if not exists mods_request_idx on modifications(request_id,position);
