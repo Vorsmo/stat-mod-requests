@@ -26,7 +26,17 @@ export default function Home(){
  const [mods,setMods]=useState([]),[step,setStep]=useState(0),[viewerName,setViewerName]=useState(''),[context,setContext]=useState(''),[confirmed,setConfirmed]=useState(false),[done,setDone]=useState(null),[submitting,setSubmitting]=useState(false);
  useEffect(()=>{const saved=localStorage.getItem('vorsmo-lang');if(saved==='pl'||saved==='en')setLang(saved)},[]);
  function changeLang(v){setLang(v);localStorage.setItem('vorsmo-lang',v)}
- async function loadDirectory(){setListLoading(true);setListError('');try{const r=await fetch('/api/tanks',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Directory error');setTanks(j.tanks||[])}catch(e){setListError(e.message)}finally{setListLoading(false)}}
+ async function loadDirectory(){setListLoading(true);setListError('');try{const r=await fetch('/api/tanks',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Directory error');setTanks(()=>{
+ const seen=new Set();
+ return (j.tanks||[]).filter(x=>{
+   const name=String(x?.name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/ä/g,'a');
+   if(name==='aufklarungspanzer v') return false;
+   const key=`${name}|${String(x?.slug||'').trim().toLowerCase()}`;
+   if(!name||seen.has(key)) return false;
+   seen.add(key);
+   return true;
+ });
+})}catch(e){setListError(e.message)}finally{setListLoading(false)}}
  useEffect(()=>{loadDirectory()},[]);
  const nations=useMemo(()=>[...new Set(tanks.map(x=>x.nation).filter(Boolean))].sort(),[tanks]);
  const types=useMemo(()=>[...new Set(tanks.map(x=>x.type).filter(Boolean))].sort(),[tanks]);
