@@ -1,0 +1,7 @@
+import fs from 'fs';import path from 'path';import {readZip} from '../lib/zip.js';import {isPackedXml,parsePackedXml} from '../lib/packedXml.js';
+const root=path.resolve('data/wotxml');const freq={single:new Map(),auto:new Map(),autore:new Map()};const combos=new Map();let groups=0;
+function inc(map,k){map.set(k,(map.get(k)||0)+1)}
+function walk(node,p=''){if(!node||node.type!==0)return;for(const c of node.children||[]){const pp=p?`${p}/${c.name}`:c.name;if(c.node.type===0){if(/turrets\d*\/[^/]+\/guns\/[^/]+$/.test(pp)){groups++;const names=c.node.children.map(x=>x.name);const mode=names.includes('autoreload')?'autore':names.includes('clip')?'auto':'single';for(const k of names)inc(freq[mode],k);inc(combos,mode+'|'+names.sort().join(','));}walk(c.node,pp)}}}
+for(const zn of fs.readdirSync(root).filter(x=>x.endsWith('.zip'))){for(const e of readZip(fs.readFileSync(path.join(root,zn)))){if(e.dir||!e.name.endsWith('.xml')||e.name.includes('/components/')||!isPackedXml(e.data))continue;try{walk(parsePackedXml(e.data))}catch{}}}
+console.log('groups',groups);for(const mode of ['single','auto','autore']){console.log('\n',mode);const arr=[...freq[mode]].sort((a,b)=>b[1]-a[1]);console.log(arr.slice(0,100));}
+const allNames=new Set([...freq.single.keys(),...freq.auto.keys(),...freq.autore.keys()]);console.log('\nDifferentials');for(const k of [...allNames].sort()){const s=freq.single.get(k)||0,a=freq.auto.get(k)||0,r=freq.autore.get(k)||0;if((a||r)&&!s||s&&(!a&&!r))console.log(k,{single:s,auto:a,autore:r});}

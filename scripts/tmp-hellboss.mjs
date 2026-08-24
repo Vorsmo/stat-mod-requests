@@ -1,0 +1,2 @@
+import fs from 'fs';import {readZip} from '../lib/zip.js';import {isPackedXml,parsePackedXml,scanPackedLeaves} from '../lib/packedXml.js';
+const entries=readZip(fs.readFileSync('data/wotxml/germany.zip'));for(const target of ['germany/components/guns.xml','germany/components/shells.xml']){const e=entries.find(x=>x.name===target);console.log('\n',target,!!e,e?.data.length);const leaves=scanPackedLeaves(parsePackedXml(e.data));for(const l of leaves.filter(x=>/Hell_Boss/i.test(x.path)||/Hell_Boss/i.test(x.text)))console.log(l.path,'=',l.text,'type',l.node.type);}

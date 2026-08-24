@@ -1,11 +1,21 @@
 {
   "name": "vorsmo-wot-requests",
-  "version": "1.3.0",
+  "version": "1.3.1-xml-forge-runtime-safe-burst-identity",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "verify:xml": "node scripts/verify-xml-dataset.mjs",
+    "verify:resolver": "node scripts/verify-resolver.mjs",
+    "verify:advanced": "node scripts/verify-advanced-gun.mjs",
+    "verify:advanced-all": "node scripts/verify-advanced-all.mjs",
+    "verify:fixes": "node scripts/verify-current-fixes.mjs",
+    "verify:batch": "node scripts/verify-batch-regressions.mjs",
+    "verify:safety": "node scripts/verify-game-safety.mjs",
+    "verify:runtime": "node scripts/verify-runtime-safety.mjs",
+    "verify:burst": "node scripts/verify-burst-autoloader.mjs",
+    "verify:identities": "node scripts/verify-public-identities.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
@@ -13,5 +23,6 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "type": "module"
 }

@@ -1,0 +1,6 @@
+import {xmlDatasetIndex,prepareBuiltInXml} from '../lib/builtinXml.js';
+import {describeXmlFeatures,decodePackedSource} from '../lib/xmlForge.js';
+import {parsePackedXml,scanPackedLeaves} from '../lib/packedXml.js';
+const idx=xmlDatasetIndex(); let ok=0,missing=0,noGun=0; const ex=[]; const cache=new Map();
+for(const v of idx.vehicles){const req={id:'x',public_id:'x',tank_name:v.internalId,tank_slug:v.internalId,tank_tier:v.tier,tank_nation:v.nation,tank_type:v.type,modifications:[],xmlProfile:{stats:{}}}; const p=prepareBuiltInXml([req]); const rr=p.requests[0]; const f=describeXmlFeatures(rr,p.sources); if(!f.available){noGun++; continue;} const gf=p.sources.find(s=>/components\/guns\.xml$/i.test(s.path)); if(!gf){missing++;ex.push([v.path,f.gunName,'no guns file']);continue;} let map=cache.get(gf.path); if(!map){map=new Map(scanPackedLeaves(parsePackedXml(decodePackedSource(gf))).filter(l=>/\/effects$/.test(l.path)).map(l=>[l.path,l.text]));cache.set(gf.path,map);} const e=map.get(`shared/${f.gunName}/effects`);if(e)ok++;else {missing++; if(ex.length<30)ex.push([v.path,f.gunName,'missing shared effects']);}}
+console.log({total:idx.vehicles.length,ok,missing,noGun});console.log(ex);

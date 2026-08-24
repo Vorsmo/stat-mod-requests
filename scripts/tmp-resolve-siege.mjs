@@ -1,0 +1,3 @@
+import {prepareBuiltInXml} from '../lib/builtinXml.js';
+const tanks=[['Strv 103B','strv-103b',10,'Sweden','td'],['UDES 15/16','udes-15-16',10,'Sweden','medium'],['Panhard EBR 105','panhard-ebr-105',10,'France','light'],['CS-63','cs-63',10,'Poland','medium'],['STB-1','stb-1',10,'Japan','medium']];
+for(const [name,slug,tier,nation,type] of tanks){const r={id:name,public_id:name,tank_name:name,tank_slug:slug,tank_tier:tier,tank_nation:nation,tank_type:type,xmlProfile:{stats:{}},modifications:[]};const p=prepareBuiltInXml([r]);console.log(name,p.requests[0]?.xmlVehiclePath,p.requests[0]?.xmlVehicleId,p.resolutionErrors)}

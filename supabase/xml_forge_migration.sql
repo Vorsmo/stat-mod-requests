@@ -1,0 +1,2 @@
+-- XML Forge now uses the bundled WoT XML database. No XML-source migration is required.
+-- Existing xml_source_files tables from older builds may be left in place or removed manually.

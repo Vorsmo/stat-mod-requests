@@ -1,0 +1,4 @@
+import fs from 'fs';import path from 'path';import {readZip} from '../lib/zip.js';import {isPackedXml,parsePackedXml,scanPackedLeaves} from '../lib/packedXml.js';
+const root=path.resolve('data/wotxml');let found=[];
+for(const zn of fs.readdirSync(root).filter(x=>x.endsWith('.zip'))){for(const e of readZip(fs.readFileSync(path.join(root,zn)))){if(e.dir||!e.name.endsWith('.xml')||e.name.includes('/components/')||!isPackedXml(e.data))continue;try{for(const l of scanPackedLeaves(parsePackedXml(e.data))){if(/auto.?load|reload|clip|magazine|cassette/i.test(l.path+' '+l.text)&&!/(customizationSlots.*clipAngle|reloadTime|reloadEffect|autoreload|clip\/)/i.test(l.path)){found.push([e.name,l.path,l.text]);if(found.length>=200)break;}}}catch{}if(found.length>=200)break;}if(found.length>=200)break;}
+console.log(found.map(x=>x.join(' | ')).join('\n'));

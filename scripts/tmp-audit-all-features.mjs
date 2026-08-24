@@ -1,0 +1,5 @@
+import fs from 'fs';import {prepareBuiltInXml,xmlDatasetIndex} from '../lib/builtinXml.js';import {describeXmlFeatures} from '../lib/xmlForge.js';
+const idx=xmlDatasetIndex();const by=new Map();for(const v of idx.vehicles){if(!by.has(v.nationDir))by.set(v.nationDir,[]);by.get(v.nationDir).push(v)}
+let total=0,avail=0,unavail=[],convertible=0,blocked=0,pairs=0;
+for(const [dir,vs] of by){const reqs=vs.map((v,i)=>({id:`${dir}-${i}`,public_id:`${dir}-${i}`,tank_name:v.internalId,tank_slug:v.internalId,tank_tier:v.tier,tank_nation:v.nation,tank_type:v.type,xmlProfile:{stats:{}},modifications:[]}));const p=prepareBuiltInXml(reqs);if(p.resolutionErrors.length)throw new Error(JSON.stringify(p.resolutionErrors.slice(0,5)));for(const r of p.requests){total++;const f=describeXmlFeatures(r,p.sources);if(f.available){avail++;if(f.firingModeConvertible)convertible++;else blocked++;if(f.pairedRuntimeVehicle)pairs++;}else unavail.push([r.tank_name,f.error]);}console.log(dir,vs.length,'done');}
+console.log({total,avail,unavailable:unavail.length,convertible,blocked,pairs});console.log('unavail sample',unavail.slice(0,20));
